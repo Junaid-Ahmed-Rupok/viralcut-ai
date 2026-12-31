@@ -1,24 +1,38 @@
 # Progress
 
-Last updated: 2027-01-01. Version 0.1.0.
+Last updated: 2027-01-01. Version 0.2.0.
 
 ## Where things stand
 
-All eight phases are built. 57 automated tests pass (1 is skipped because it
-needs the real AI models). A browser test drove the real interface from upload
-to a downloaded MP4 with no page errors.
+All eight phases are built, and there is now a **ready-to-use Windows version**:
+`ViralCut-AI-Windows.zip` on the repository's Releases page (654 MB). It holds
+its own Python, the app, the Small speech model and the face models. Unzip it and
+double-click `ViralCut.bat`; the first start downloads FFmpeg (after a Y) and
+offers Ollama's installer.
 
-**Not done on the target computer.** Everything was built and tested on a Linux
-cloud machine (4 threads, 16 GB, no graphics card). It has **not** been run on
-Windows 11 or on the 8 GB Ryzen 3 laptop yet. The Windows scripts (`setup.bat`,
-`start.bat`) are written but not run.
+**Tested on real Windows with the real models.** A GitHub Actions Windows
+Server 2025 machine (AMD EPYC, 2 threads, 8 GB RAM, no graphics card, so weaker
+than the Ryzen 3 laptop's 8 threads) ran, on every push:
 
-**Real AI models were not run.** Hugging Face (speech models) and the Ollama
-model registry were blocked in the build environment, so the speech model and
-the language model could not be downloaded. Tests used a stand-in speech model
-(a fixed English script laid out on the real audio's timeline) and a stand-in
-language model. `backend/tests/test_real_models.py` runs the real models
-end to end once they are installed.
+- all 58 automated tests (1 skipped; it is covered by the run below),
+- the zip unzipped as a user would, FFmpeg fetched by the app's own script,
+- the app started by `ViralCut.bat`, and a second start (it just reopens the browser),
+- a 10.2-minute talking video (Windows speech plus a public domain portrait) through
+  the real faster-whisper Small model and the real Qwen3 1.7B in Ollama, then an export.
+
+Results of the two runs: AI mode, 9 and 10 clips scored 62 to 90, each exported
+clip checked by FFprobe (1080 by 1920, H.264, AAC). Analysis took 6.8 and 12.3
+minutes (the shared cloud machine's speed varies). Memory added by the whole run,
+Ollama included, peaked at about 2 GB; the computer peaked at 4.6 GB of 8 GB.
+
+**Still not tested:** the real Ryzen 3 laptop itself, Bangla speech accuracy (no
+Bangla test voice was available), the speaker estimate on a real two-person video,
+and the five-person user test.
+
+**Known limits seen in the real run:** when the speech model leaves out
+punctuation for a stretch, a clip can start a few words into a sentence (drag the
+start earlier in the Editor). The small language model's titles are sometimes
+vague, so pick from the five options or type your own.
 
 ## Feature status
 
@@ -35,10 +49,10 @@ Legend: **tested** = ran and checked; **built, not tested** = written but not ru
 | Import | YouTube oEmbed details | tested with a mocked YouTube response; a live call to YouTube was not made |
 | Import | YouTube Studio and Takeout instructions, linking the file to the details | tested (interface and API) |
 | Analysis | 16 kHz mono audio, no-audio path | tested |
-| Analysis | Chunked transcription with saved chunks and resume | tested with the stand-in model; **real faster-whisper not tested** |
-| Analysis | English and Bangla transcription accuracy | **not tested** (needs the real model) |
+| Analysis | Chunked transcription with saved chunks and resume | tested, including with the real faster-whisper Small model on Windows |
+| Analysis | English and Bangla transcription accuracy | English tested with a synthetic voice (good); **Bangla not tested** |
 | Analysis | Transcript correction (keeps word timing when the word count matches) | tested |
-| Analysis | Language model candidates by sentence number, JSON schema, one retry, fallback | tested with a stand-in model; **real Ollama not tested** |
+| Analysis | Language model candidates by sentence number, JSON schema, one retry, fallback | tested, including with real Qwen3 1.7B in Ollama on Windows |
 | Analysis | Clip score maths (app computes it from 0 to 5 ratings) | tested |
 | Analysis | Cut rules: whole sentences, 0.2 s padding, silence snapping, length targets within 20 percent, question gets its answer | tested |
 | Analysis | Duplicate removal (20 percent overlap, near-same text), More clips never repeats | tested |
@@ -70,11 +84,13 @@ Legend: **tested** = ran and checked; **built, not tested** = written but not ru
 | Settings | Bangla interface language | **not built** (text is in one file, ready for it) |
 | Setup | Checks for FFmpeg, libass, Ollama, memory, disk; model sizes, memory and licenses | tested |
 | Setup | Downloads: face models | tested (real download) |
-| Setup | Downloads: speech model and language model | built, not tested (hosts blocked here) |
+| Setup | Downloads: speech model and language model | speech model download tested in the Windows build; language model pulled with Ollama; the in-app Download button for them not clicked |
 | Security | 127.0.0.1 only, origin and host checks, IDs instead of paths, no shell | tested |
 | Design | Dark and light themes, 360/768/1440 screenshots, contrast | tested (screenshots reviewed; contrast at least 5:1 for all text pairs) |
 | Design | Five-person user test | **not done** (script in docs/USER_TEST.md) |
-| Delivery | setup.bat, start.bat | built, not tested (no Windows machine) |
+| Delivery | Ready-to-use Windows zip, ViralCut.bat, FFmpeg download script | tested on Windows Server 2025 (GitHub Actions) |
+| Delivery | Ollama installer offer, desktop shortcut question | built, not tested (they need a person to answer) |
+| Delivery | setup.bat, start.bat (source code route) | built, not tested |
 | Delivery | setup.sh, start.sh | start tested on Linux; setup.sh not run end to end |
 
 ## Timed run on a 10.5-minute video
