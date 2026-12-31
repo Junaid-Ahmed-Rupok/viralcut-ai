@@ -52,6 +52,13 @@ def find_binary(name: str) -> str | None:
             sib = p.with_name(p.name.replace("ffmpeg", "ffprobe"))
             if sib.exists():
                 return str(sib)
+    # The Windows ready-to-use version keeps FFmpeg in a folder next to the app.
+    from .. import config
+
+    exe = name + (".exe" if sys.platform == "win32" else "")
+    for d in (config.REPO_DIR / "ffmpeg" / "bin", config.REPO_DIR.parent / "ffmpeg" / "bin"):
+        if (d / exe).exists():
+            return str(d / exe)
     return shutil.which(name)
 
 

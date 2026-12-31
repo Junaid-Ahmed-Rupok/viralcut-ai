@@ -1,0 +1,18 @@
+ViralCut AI for Windows (ready to use)
+======================================
+
+1. Unzip this whole folder somewhere with a few GB free, for example your Documents folder.
+   Do not run it from inside the zip.
+2. Double-click ViralCut.bat.
+   - The first time, it asks to download FFmpeg (free, about 100 MB). Say Y.
+   - It offers Ollama (optional, free) for smarter clips and titles. Without it,
+     ViralCut works in Basic mode. You can add it any time later.
+   - It offers a desktop shortcut.
+3. Your browser opens ViralCut. Keep the black window open while you use it.
+   Close that window to stop ViralCut.
+
+If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+This appears because the file is not signed by a paid certificate.
+
+Everything runs on this computer. Your videos never leave it.
+Your projects and exports are in the "data" folder here.

@@ -15,7 +15,10 @@ from viralcut.video import ffmpeg
 
 from conftest import upload, wait_job
 
-MODEL_SRC = {"face_detector": Path("/tmp/bf.tflite"), "face_landmarker": Path("/tmp/fl.task")}
+import os
+
+_FM = Path(os.environ.get("VIRALCUT_TEST_FACE_MODELS", "/tmp"))
+MODEL_SRC = {"face_detector": _FM / "bf.tflite", "face_landmarker": _FM / "fl.task"}
 
 
 @pytest.fixture()
@@ -143,5 +146,6 @@ def test_render_cancel_stops_ffmpeg(client: Any, media: dict[str, Path], data_ro
     assert job["status"] == "cancelled"
     assert time.monotonic() - t0 < 5
     assert not list((data_root / "tmp").glob("render_*"))
-    leftover = subprocess.run(["pgrep", "-f", f"render_{jid}"], capture_output=True)
-    assert leftover.returncode != 0  # no FFmpeg child left running
+    if shutil.which("pgrep"):
+        leftover = subprocess.run(["pgrep", "-f", f"render_{jid}"], capture_output=True)
+        assert leftover.returncode != 0  # no FFmpeg child left running

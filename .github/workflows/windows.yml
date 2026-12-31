@@ -1,0 +1,123 @@
+name: Windows build and test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the ready-to-use zip
+        run: ./packaging/windows/build_portable.ps1
+
+      - name: Unzip it like a user would, and fetch FFmpeg with the app's own script
+        run: |
+          7z x dist/ViralCut-AI-Windows.zip -oC:\vc | Out-Null
+          & C:\vc\ViralCut-AI\tools\get-ffmpeg.ps1
+          if ($LASTEXITCODE -ne 0) { throw "get-ffmpeg failed" }
+          "C:\vc\ViralCut-AI\ffmpeg\bin" | Out-File -Append $env:GITHUB_PATH
+          C:\vc\ViralCut-AI\ffmpeg\bin\ffmpeg.exe -hide_banner -filters | Select-String " ass |subtitles"
+
+      - name: Run all automated tests on Windows
+        env:
+          VIRALCUT_TEST_FACE_MODELS: C:\vc\facemodels
+        run: |
+          New-Item -ItemType Directory -Force C:\vc\facemodels | Out-Null
+          Copy-Item C:\vc\ViralCut-AI\data\models\mediapipe\blaze_face_short_range.tflite C:\vc\facemodels\bf.tflite
+          Copy-Item C:\vc\ViralCut-AI\data\models\mediapipe\face_landmarker.task C:\vc\facemodels\fl.task
+          python -m pip install --disable-pip-version-check -r backend/requirements-dev.txt psutil==7.2.2
+          Set-Location backend
+          python -m pytest tests -q -p no:cacheprovider
+
+      - name: Install Ollama and the language model qwen3:1.7b
+        run: |
+          $ProgressPreference = "SilentlyContinue"
+          Invoke-WebRequest https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.zip -OutFile C:\vc\ollama.zip
+          Expand-Archive C:\vc\ollama.zip -DestinationPath C:\vc\ollama
+          Start-Process -FilePath C:\vc\ollama\ollama.exe -ArgumentList "serve" -WindowStyle Hidden
+          Start-Sleep 8
+          C:\vc\ollama\ollama.exe pull qwen3:1.7b
+          C:\vc\ollama\ollama.exe list
+
+      - name: Make a 10-minute talking video with Windows speech
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $s.Rate = -2
+          $fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+          New-Item -ItemType Directory -Force C:\vc\tts | Out-Null
+          ffmpeg -hide_banner -loglevel error -f lavfi -i anullsrc=r=22050:cl=mono -t 1.2 -c:a pcm_s16le C:\vc\tts\gap.wav
+          $paras = (Get-Content -Raw packaging/ci/talk.txt) -split "(\r?\n){2,}" | Where-Object { $_.Trim() }
+          $list = @()
+          $i = 0
+          foreach ($p in $paras) {
+            $f = "C:\vc\tts\p$i.wav"
+            $s.SetOutputToWaveFile($f, $fmt); $s.Speak($p.Trim()); $s.SetOutputToNull()
+            $list += "file '$f'"; $list += "file 'C:\vc\tts\gap.wav'"; $i++
+          }
+          Set-Content C:\vc\tts\list.txt $list -Encoding ascii
+          ffmpeg -hide_banner -loglevel error -f concat -safe 0 -i C:\vc\tts\list.txt -c copy C:\vc\tts\speech.wav
+          $face = python -c "import matplotlib, pathlib; print(pathlib.Path(matplotlib.get_data_path())/'sample_data'/'grace_hopper.jpg')"
+          ffmpeg -hide_banner -loglevel error -loop 1 -framerate 30 -i $face -i C:\vc\tts\speech.wav `
+            -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,format=yuv420p" `
+            -c:v libx264 -preset veryfast -tune stillimage -c:a aac -shortest C:\vc\talk.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 C:\vc\talk.mp4
+
+      - name: Run the ready-to-use app and make clips with the real models
+        run: |
+          $app = "C:\vc\ViralCut-AI"
+          $srv = Start-Process -FilePath "$app\python\python.exe" -ArgumentList "-X utf8 backend\run.py --no-browser --port 8765" `
+            -WorkingDirectory $app -RedirectStandardOutput C:\vc\server.log -RedirectStandardError C:\vc\server.err -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try { Invoke-RestMethod http://127.0.0.1:8765/api/health | Out-Null; $ok = $true; break } catch { Start-Sleep 1 }
+          }
+          if (-not $ok) { Get-Content C:\vc\server.err; throw "server did not start" }
+          (Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).StatusCode
+          Invoke-RestMethod http://127.0.0.1:8765/api/system/check | ConvertTo-Json -Depth 6
+          python backend/tests/tools/e2e_client.py http://127.0.0.1:8765 C:\vc\talk.mp4 C:\vc\e2e.json $srv.Id
+          $code = $LASTEXITCODE
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Format-List
+          "RAM GB: {0:N1}" -f ((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+          Stop-Process -Id $srv.Id -Force
+          if ($code -ne 0) { Get-Content C:\vc\server.err -Tail 80; throw "end-to-end run failed" }
+
+      - name: Keep the report, logs and the exported clip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-e2e
+          path: |
+            C:\vc\e2e.json
+            C:\vc\server.log
+            C:\vc\server.err
+            C:\vc\ViralCut-AI\data\exports\**
+          if-no-files-found: warn
+
+      - name: Publish the zip as a private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v0.2.0"
+          $notes = "Ready-to-use Windows version. Unzip, then double-click ViralCut.bat. See READ-ME-FIRST.txt inside."
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/ViralCut-AI-Windows.zip --clobber
+          } else {
+            gh release create $tag dist/ViralCut-AI-Windows.zip --title "ViralCut AI 0.2.0 for Windows" --notes $notes --target $env:GITHUB_SHA
+          }

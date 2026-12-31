@@ -42,14 +42,22 @@ def whisper_dir() -> Path:
     return config.paths().models / "whisper"
 
 
-def model_installed(name: str) -> bool:
+def model_path(name: str) -> Path | None:
+    """A model folder with model.bin: either a plain folder (data/models/whisper/small)
+    or the Hugging Face cache layout."""
     d = whisper_dir()
-    if not d.exists():
-        return False
-    for p in d.glob(f"models--Systran--faster-whisper-{name}/snapshots/*/model.bin"):
-        if p.exists():
-            return True
-    return False
+    plain = d / name
+    if (plain / "model.bin").exists():
+        return plain
+    if d.exists():
+        for p in d.glob(f"models--Systran--faster-whisper-{name}/snapshots/*/model.bin"):
+            if p.exists():
+                return p.parent
+    return None
+
+
+def model_installed(name: str) -> bool:
+    return model_path(name) is not None
 
 
 def _gpu_available() -> bool:
@@ -69,9 +77,10 @@ class WhisperTranscriber:
         use_gpu = device_pref in ("auto", "gpu") and _gpu_available()
         device = "cuda" if use_gpu else "cpu"
         compute = "int8_float16" if use_gpu else "int8"
+        local = model_path(model_name)
         try:
             self._model = WhisperModel(
-                model_name,
+                str(local) if local else model_name,
                 device=device,
                 compute_type=compute,
                 download_root=str(whisper_dir()),

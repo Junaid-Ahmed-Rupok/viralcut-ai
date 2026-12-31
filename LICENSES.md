@@ -51,8 +51,17 @@ The full resolved list with every sub-dependency is `backend/requirements.lock.t
 **FFmpeg and the GPL.** Builds that include the x264 H.264 encoder (which
 ViralCut uses for MP4 export) are licensed under the GPL (GNU General Public
 License). ViralCut does **not** bundle FFmpeg: you install it yourself, and
-ViralCut calls it as a separate program. If you ever ship FFmpeg with ViralCut,
+ViralCut calls it as a separate program. The ready-to-use Windows zip doesn't
+contain FFmpeg either: on first start, and only after you answer Y, it downloads
+the "release essentials" build from gyan.dev (the Windows build linked from
+ffmpeg.org) into its own `ffmpeg` folder. If you ever ship FFmpeg with ViralCut,
 the GPL's terms apply to that distribution.
+
+**Ready-to-use Windows zip.** It contains the embeddable Python from python.org
+(PSF License, commercial use allowed), the Python packages listed above, the
+faster-whisper Small speech model (MIT) and the MediaPipe face models
+(Apache 2.0). Ollama is not inside: the start file offers to download Ollama's own
+installer from ollama.com (MIT), and you install it yourself.
 
 **H.264 and AAC patents.** H.264 video and AAC (Advanced Audio Coding) audio
 may involve patent licensing if you sell the app or sell video made with it.

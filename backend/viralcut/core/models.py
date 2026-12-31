@@ -94,8 +94,13 @@ def download(ctx: JobContext) -> dict[str, Any]:
 
             ctx.progress(1, f"Downloading the {mid} speech model (about {SPEECH_MODELS[mid]['download_mb']} MB). "
                             "Exact progress is not available for this download.")
-            whisper_dir().mkdir(parents=True, exist_ok=True)
-            download_model(mid, cache_dir=str(whisper_dir()))
+            target = whisper_dir() / mid
+            part = whisper_dir() / f"{mid}.part"
+            part.mkdir(parents=True, exist_ok=True)
+            download_model(mid, output_dir=str(part))
+            if target.exists():
+                shutil.rmtree(target, ignore_errors=True)
+            part.replace(target)
         elif kind == "llm" and mid in llm.MODELS:
             from . import settings
 
@@ -120,6 +125,7 @@ def download(ctx: JobContext) -> dict[str, Any]:
 
 def delete_model(kind: str, mid: str, ollama_url: str) -> None:
     if kind == "speech" and mid in SPEECH_MODELS:
+        shutil.rmtree(whisper_dir() / mid, ignore_errors=True)
         for p in whisper_dir().glob(f"models--Systran--faster-whisper-{mid}"):
             shutil.rmtree(p, ignore_errors=True)
     elif kind == "faces" and mid in FACE_MODELS:
@@ -130,6 +136,6 @@ def delete_model(kind: str, mid: str, ollama_url: str) -> None:
 
         req = urllib.request.Request(ollama_url.rstrip("/") + "/api/delete", data=json.dumps({"model": mid}).encode(),
                                      headers={"Content-Type": "application/json"}, method="DELETE")
-        urllib.request.urlopen(req, timeout=20)  # noqa: S310
+        llm._open(req, 20)
     else:
         raise UserError("Unknown model", "That model is not in ViralCut's list.", "Pick a model from Settings.")

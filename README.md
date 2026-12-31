@@ -8,7 +8,25 @@ speaker for 9:16, burns in captions (English and Bangla), and exports MP4 files.
 - **Private:** your videos never leave your computer. It listens only on 127.0.0.1 and sends no tracking.
 - **Light:** made for an 8 GB laptop with no graphics card. One AI model is loaded at a time.
 
-## Set up on Windows (about 15 minutes)
+## Easiest: the ready-to-use Windows version
+
+No Python, no setup scripts, no commands.
+
+1. Open this repository's **Releases** page on GitHub and download
+   **ViralCut-AI-Windows.zip** (it includes Python, the app and the Small speech model).
+2. Unzip it, for example into `Documents`, and open the **ViralCut-AI** folder.
+3. Double-click **ViralCut.bat**. The first time it asks to:
+   - download **FFmpeg** (free, about 100 MB, into that folder only). Say **Y**.
+   - download and open the **Ollama** installer (optional, free). With it, ViralCut
+     picks moments and writes titles with a local AI model; without it, Basic mode.
+   - add a desktop shortcut.
+4. Your browser opens ViralCut. If you installed Ollama, open **Setup** and press
+   **Download** next to **Qwen3 1.7B** once.
+
+If Windows says "Windows protected your PC", click **More info**, then **Run anyway**
+(the file isn't signed with a paid certificate).
+
+## Set up on Windows from the source code (about 15 minutes)
 
 You install three free programs once, then ViralCut itself.
 
