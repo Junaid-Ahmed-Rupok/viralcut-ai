@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# App data (your videos, database, models): never committed
+data/
+# Frontend build cache (the static export in frontend/out IS committed so setup needs no Node.js)
+frontend/node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+.env

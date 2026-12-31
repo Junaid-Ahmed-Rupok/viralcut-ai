@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* Fonts: Inter and Noto Sans Bengali, both under the SIL Open Font License. */
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-SemiBold.otf") format("opentype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Bold.otf") format("opentype"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "Noto Sans Bengali"; src: url("/fonts/NotoSansBengali-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto Sans Bengali"; src: url("/fonts/NotoSansBengali-Bold.ttf") format("truetype"); font-weight: 600 900; font-display: swap; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+
+/*
+  Colour roles (see docs/DESIGN_RESEARCH.md):
+  primary = the main action, live = activity happening now, danger = errors only.
+  Purple text on the dark background fails contrast, so text uses a lighter purple.
+*/
+:root,
+[data-theme="dark"] {
+  --bg: #0e0f13;
+  --surface: #171922;
+  --surface-2: #1f2230;
+  --line: #2a2e3d;
+  --text: #e8eaf0;
+  --text-2: #a3a8b8;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --on-primary: #ffffff;
+  --primary-text: #b9a2fb;
+  --live: #38a3ff;
+  --live-text: #7cc2ff;
+  --danger: #ff7a7a;
+  --danger-bg: #3a1c22;
+  --success: #4ade80;
+  --wave: #3b4052;
+  --focus: #b9a2fb;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f6f6f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f5;
+  --line: #d9dce6;
+  --text: #15161b;
+  --text-2: #4a4f5c;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --on-primary: #ffffff;
+  --primary-text: #6025c9;
+  --live: #0b6fd0;
+  --live-text: #0a5fb3;
+  --danger: #b4232c;
+  --danger-bg: #fde8ea;
+  --success: #15803d;
+  --wave: #c4c8d4;
+  --focus: #6025c9;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-text: var(--primary-text);
+  --color-live: var(--live);
+  --color-live-text: var(--live-text);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-success: var(--success);
+  --font-sans: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+html, body { background: var(--bg); color: var(--text); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }

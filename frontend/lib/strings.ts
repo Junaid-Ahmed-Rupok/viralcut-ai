@@ -1,0 +1,97 @@
+// All interface text lives here, so a Bangla translation can be added as a second object.
+
+export const en = {
+  app: "ViralCut AI",
+  nav: { dashboard: "Dashboard", create: "Create clips", projects: "My projects", editor: "Editor", settings: "Settings", about: "About" },
+  recommended: "Recommended",
+  more: "More",
+  less: "Fewer options",
+  cancel: "Cancel",
+  close: "Close",
+  save: "Save",
+  saved: "Saved",
+  saving: "Saving…",
+  undo: "Undo",
+  redo: "Redo",
+  retry: "Try again",
+  details: "Technical details",
+  hideDetails: "Hide details",
+  dashboard: {
+    drop: "Drop a video here",
+    dropHint: "MP4, MOV, MKV, AVI or WEBM. It stays on this computer.",
+    choose: "Choose a file",
+    recent: "Recent projects",
+    noProjects: "No projects yet. Your first video will show up here.",
+    stats: { videos: "Videos processed", clips: "Clips made", disk: "Free disk space" },
+    queue: "Working now",
+    idle: "Nothing is running.",
+    setup: "Finish setup to get the best results",
+    setupLink: "Open setup",
+  },
+  create: {
+    title: "Create clips",
+    rights: "I own this video or have permission to edit it.",
+    rightsNeeded: "Tick the box to confirm you can edit this video.",
+    youtube: "Have a YouTube link instead?",
+    youtubeLabel: "YouTube link",
+    youtubeCheck: "Show details",
+    start: "Find clips",
+    length: "Clip length",
+    language: "Spoken language",
+    audience: "Target audience (optional)",
+    audiencePlaceholder: "For example: students preparing for exams",
+    mode: "How to find moments",
+    maxClips: "Most clips to suggest",
+    uploading: "Copying the video into ViralCut",
+    importing: "Reading the video",
+  },
+  stages: {
+    import: "Import",
+    audio: "Sound",
+    transcript: "Transcript",
+    find_moments: "Find moments",
+    score: "Score",
+    track: "Track subjects",
+    captions: "Captions",
+    render: "Render",
+    check: "Check file",
+    download: "Download",
+  } as Record<string, string>,
+  project: {
+    clips: "Clips",
+    transcript: "Transcript",
+    moreClips: "Find more clips",
+    exportAll: "Export all",
+    zip: "Download all as ZIP",
+    noClips: "No clips yet.",
+    analysing: "Finding the best moments",
+    why: "Why this clip",
+    scoreNote: "Clip score is an estimate of how well the clip stands on its own. It does not predict views.",
+    pickTitle: "Pick a title",
+    deleted: "Clip removed.",
+    restore: "Undo",
+    basicMode: "Basic mode",
+    actionMode: "Action moments",
+    aiMode: "AI scored",
+  },
+  editor: {
+    pick: "Choose a clip to edit",
+    none: "No clips yet. Create clips from a video first.",
+    exactFrame: "Check exact frame",
+    export: "Export MP4",
+    exporting: "Exporting",
+    download: "Download MP4",
+    downloadSrt: "Download SRT",
+    resetCut: "Reset cut",
+  },
+  errors: { generic: "Something went wrong" },
+};
+
+export type Strings = typeof en;
+export const t: Strings = en;
+
+export function kindLabel(kind: string): string {
+  return (
+    { prepare: "Importing a video", analyze: "Finding clips", render: "Exporting a clip", zip: "Packing a ZIP file", download: "Downloading a model", more_clips: "Finding more clips", regenerate: "Regenerating a clip" } as Record<string, string>
+  )[kind] ?? kind;
+}
