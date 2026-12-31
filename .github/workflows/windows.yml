@@ -90,12 +90,29 @@ jobs:
           if (-not $ok) { Get-Content C:\vc\server.err; throw "server did not start" }
           (Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).StatusCode
           Invoke-RestMethod http://127.0.0.1:8765/api/system/check | ConvertTo-Json -Depth 6
-          python backend/tests/tools/e2e_client.py http://127.0.0.1:8765 C:\vc\talk.mp4 C:\vc\e2e.json $srv.Id
+          python -X utf8 backend/tests/tools/e2e_client.py http://127.0.0.1:8765 C:\vc\talk.mp4 C:\vc\e2e.json $srv.Id
           $code = $LASTEXITCODE
           Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Format-List
           "RAM GB: {0:N1}" -f ((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
           Stop-Process -Id $srv.Id -Force
           if ($code -ne 0) { Get-Content C:\vc\server.err -Tail 80; throw "end-to-end run failed" }
+
+      - name: Start the app the way a user does, with ViralCut.bat
+        run: |
+          $app = "C:\vc\ViralCut-AI"
+          New-Item -ItemType File -Force "$app\data\.ollama-asked", "$app\data\.shortcut-asked" | Out-Null
+          $bat = Start-Process -FilePath cmd.exe -ArgumentList "/c ViralCut.bat" -WorkingDirectory $app -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try { $h = Invoke-RestMethod http://127.0.0.1:8765/api/health; $ok = $true; break } catch { Start-Sleep 1 }
+          }
+          if (-not $ok) { throw "ViralCut.bat did not start the app" }
+          $h | ConvertTo-Json
+          # Starting it a second time must not break anything: it just opens the browser again.
+          & "$app\python\python.exe" "$app\backend\run.py" --no-browser
+          if ($LASTEXITCODE -ne 0) { throw "second start failed" }
+          Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like "*ViralCut-AI*run.py*" } |
+            ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 
       - name: Keep the report, logs and the exported clip
         if: always()

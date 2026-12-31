@@ -44,8 +44,18 @@ def unsupported_claims(candidate: str, transcript: str) -> list[str]:
     return bad
 
 
+def tidy_title(t: str) -> str:
+    """Hashtags belong in the hashtag list, not the title. Start with a capital."""
+    t = re.sub(r"\s*#[\w\u0980-\u09FF]+", "", t or "").strip()
+    t = re.sub(r"\s+", " ", t)
+    return t[:1].upper() + t[1:] if t else t
+
+
 def clean_answer(ans: dict[str, Any], transcript: str) -> dict[str, Any]:
-    titles = [t for t in ans.get("titles", []) if t and not unsupported_claims(t, transcript)][:5]
+    titles = [t for t in (tidy_title(x) for x in ans.get("titles", []) if x)
+              if t and not unsupported_claims(t, transcript)]
+    # Very short titles ("What if?") say nothing about the clip.
+    titles = [t for t in titles if len(t.split()) >= 3][:5]
     hooks = [h for h in ans.get("hooks", []) if h and not unsupported_claims(h, transcript)][:2]
     desc = ans.get("description", "") or ""
     desc_sents = [s for s in re.split(r"(?<=[.!?।])\s+", desc) if s and not unsupported_claims(s, transcript)]
@@ -68,7 +78,7 @@ def _short(s: str, n: int = 70) -> str:
     s = s.strip().strip("\"'")
     if len(s) <= n:
         return s
-    cut = s[:n].rsplit(" ", 1)[0]
+    cut = s[:n].rsplit(" ", 1)[0].rstrip(",;:")
     return cut + "…"
 
 
@@ -91,13 +101,13 @@ def rule_titles(text: str) -> dict[str, Any]:
     titles.append(_short(first))
     seen: list[str] = []
     keys: list[str] = []
-    for t in titles:
+    for t in (tidy_title(x) if not x.startswith("\u201c") else x for x in titles):
         k = re.sub(r"\W+", " ", t.lower()).strip()[:40]
         if t and k not in keys:
             seen.append(t)
             keys.append(k)
-    hooks = [_short(question or first, 60), _short(strongest, 60)]
+    hooks = [tidy_title(_short(question or first, 60)), tidy_title(_short(strongest, 60))]
     hooks = list(dict.fromkeys(hooks))
-    desc = _short(" ".join(sents[:2]), 200)
+    desc = tidy_title(_short(" ".join(sents[:2]), 200))
     tags = ["#" + w for w in common if re.fullmatch(r"[\w\u0980-\u09FF]+", w)][:5]
     return {"titles": seen[:5], "hooks": hooks[:2], "description": desc, "hashtags": tags}

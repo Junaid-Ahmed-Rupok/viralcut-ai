@@ -58,8 +58,18 @@ def test_sentences_and_time_conversion() -> None:
 
 
 def test_long_pause_ends_sentence_without_punctuation() -> None:
-    w = [{"w": "so", "s": 0, "e": 0.3}, {"w": "yeah", "s": 0.4, "e": 0.7}, {"w": "next", "s": 2.5, "e": 2.8}]
+    w = [{"w": x, "s": i * 0.4, "e": i * 0.4 + 0.3} for i, x in enumerate(["so", "yeah", "that", "worked"])]
+    w.append({"w": "next", "s": 3.5, "e": 3.8})
     assert len(build_sentences(w)) == 2
+
+
+def test_pause_never_strands_a_first_word() -> None:
+    # Seen with the real speech model: "Here" timed inside the pause before "is a strong opinion".
+    w = [{"w": "hours.", "s": 0.0, "e": 0.4}, {"w": "Here", "s": 1.6, "e": 1.8},
+         {"w": "is", "s": 3.0, "e": 3.1}, {"w": "a", "s": 3.15, "e": 3.2}, {"w": "strong", "s": 3.25, "e": 3.5},
+         {"w": "opinion.", "s": 3.55, "e": 3.9}]
+    s = build_sentences(w)
+    assert [x.text for x in s] == ["hours.", "Here is a strong opinion."]
 
 
 def test_edit_sentence_keeps_timing_when_word_count_same() -> None:
@@ -282,6 +292,15 @@ def test_titles_remove_unsupported_claims() -> None:
     assert c["hooks"] == ["50 words a day changed everything"]
     assert "300" not in c["description"]
     assert c["hashtags"] == ["#habits", "#TinyHabits"]
+
+
+def test_titles_are_tidied() -> None:
+    text = "what is the big lesson here it is not that technology is bad. what if you tried?"
+    c = titles.clean_answer({"titles": ["What if? #Focus", "the big lesson here #WorkTools", "Big lesson"],
+                             "hooks": [], "description": "", "hashtags": []}, text)
+    assert c["titles"] == ["The big lesson here"]
+    r = titles.rule_titles(text)
+    assert all(t[0].isupper() or t[0] == "\u201c" for t in r["titles"])
 
 
 def test_rule_titles_only_use_clip_words() -> None:

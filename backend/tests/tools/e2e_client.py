@@ -73,7 +73,7 @@ def durations(stages: dict[str, float]) -> dict[str, float]:
 def main() -> None:
     base, video, out_path = sys.argv[1].rstrip("/"), Path(sys.argv[2]), Path(sys.argv[3])
     pid = int(sys.argv[4]) if len(sys.argv) > 4 else None
-    peak = {"mb": 0.0}
+    peak = {"mb": 0.0, "sys_mb": 0.0, "base_mb": 0.0}
     stop = threading.Event()
     if pid:
         try:
@@ -83,7 +83,9 @@ def main() -> None:
                 # ViralCut's own process tree plus Ollama (a separate program), since both
                 # must fit in the same memory on an 8 GB computer.
                 p = psutil.Process(pid)
+                peak["base_mb"] = psutil.virtual_memory().used / 2**20
                 while not stop.is_set():
+                    peak["sys_mb"] = max(peak["sys_mb"], psutil.virtual_memory().used / 2**20)
                     try:
                         procs = [p, *p.children(recursive=True)]
                         procs += [q for q in psutil.process_iter(["name"])
@@ -138,6 +140,10 @@ def main() -> None:
                          "result": (j.get("result") or {}).get("export"), "error": j.get("error")}
     stop.set()
     rep["peak_memory_mb"] = round(peak["mb"]) if peak["mb"] else None
+    if peak["sys_mb"]:
+        # Whole-computer memory in use: before the run, and the highest during it.
+        rep["system_memory_mb"] = {"before": round(peak["base_mb"]), "peak": round(peak["sys_mb"]),
+                                   "added_by_run": round(peak["sys_mb"] - peak["base_mb"])}
     out_path.write_text(json.dumps(rep, indent=2, ensure_ascii=False), "utf-8")
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     ok = rep["analysis"]["status"] == "done" and clips and rep.get("export", {}).get("status") == "done"

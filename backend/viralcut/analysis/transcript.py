@@ -13,6 +13,9 @@ from typing import Any
 SENTENCE_END = re.compile(r"[.!?।॥…]+[\"'”’)\]]*$")
 MAX_SENTENCE_WORDS = 40
 PAUSE_BREAK = 1.0  # seconds of silence that ends a sentence without punctuation
+MIN_PAUSE_WORDS = 4  # a pause alone never splits off a fragment shorter than this
+# The speech model sometimes times a paragraph's first word ("So", "Here") inside the
+# silence before it, which would leave that word stranded as its own "sentence".
 
 
 @dataclass
@@ -41,7 +44,8 @@ def build_sentences(words: list[dict[str, Any]]) -> list[Sentence]:
         token = clean_word(w["w"])
         nxt = words[idx + 1] if idx + 1 < len(words) else None
         gap = (nxt["s"] - w["e"]) if nxt else 0.0
-        ends = bool(SENTENCE_END.search(token)) or len(cur) >= MAX_SENTENCE_WORDS or gap >= PAUSE_BREAK
+        paused = gap >= PAUSE_BREAK and len(cur) >= MIN_PAUSE_WORDS
+        ends = bool(SENTENCE_END.search(token)) or len(cur) >= MAX_SENTENCE_WORDS or paused
         if ends or nxt is None:
             text = " ".join(clean_word(words[k]["w"]) for k in cur).strip()
             text = re.sub(r"\s+([,.!?;:।])", r"\1", text)
