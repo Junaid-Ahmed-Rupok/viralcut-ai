@@ -1,6 +1,21 @@
 # ViralCut AI
 
 Turn a long video into short, captioned vertical clips, on your own computer.
+
+## Download
+
+### [⬇ Download ViralCut AI for Windows](https://github.com/Junaid-Ahmed-Rupok/viralcut-ai/releases/latest/download/ViralCut-AI-Windows.zip)
+
+Free, about 650 MB. Windows 10 or 11, 64-bit, 8 GB RAM is enough, no graphics card needed.
+
+1. Unzip the file.
+2. Open the **ViralCut-AI** folder and double-click **ViralCut.bat**.
+3. Press **Y** when it asks to download FFmpeg. Your browser opens ViralCut.
+
+That's it: drop a video in and get clips.
+
+---
+
 ViralCut finds the best moments, explains why it chose each one, frames the
 speaker for 9:16, burns in captions (English and Bangla), and exports MP4 files.
 
@@ -12,8 +27,8 @@ speaker for 9:16, burns in captions (English and Bangla), and exports MP4 files.
 
 No Python, no setup scripts, no commands.
 
-1. Open this repository's **Releases** page on GitHub and download
-   **ViralCut-AI-Windows.zip** (it includes Python, the app and the Small speech model).
+1. [Download **ViralCut-AI-Windows.zip**](https://github.com/Junaid-Ahmed-Rupok/viralcut-ai/releases/latest/download/ViralCut-AI-Windows.zip)
+   (it includes Python, the app and the Small speech model).
 2. Unzip it, for example into `Documents`, and open the **ViralCut-AI** folder.
 3. Double-click **ViralCut.bat**. The first time it asks to:
    - download **FFmpeg** (free, about 100 MB, into that folder only). Say **Y**.
