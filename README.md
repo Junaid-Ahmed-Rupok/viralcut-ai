@@ -6,7 +6,7 @@ Turn a long video into short, captioned vertical clips, on your own computer.
 
 ### [⬇ Download ViralCut AI for Windows](https://github.com/Junaid-Ahmed-Rupok/viralcut-ai/releases/latest/download/ViralCut-AI-Windows.zip)
 
-Free, about 650 MB. Windows 10 or 11, 64-bit, 8 GB RAM is enough, no graphics card needed.
+Free, about 650 MB. For 64-bit Windows with 8 GB of RAM (Random Access Memory) or more. No graphics card needed.
 
 1. Unzip the file.
 2. Open the **ViralCut-AI** folder and double-click **ViralCut.bat**.
