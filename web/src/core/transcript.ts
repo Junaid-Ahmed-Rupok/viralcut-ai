@@ -53,3 +53,22 @@ export function editSentence(words: Word[], sent: Sentence, newText: string): Wo
   }
   return [...words.slice(0, sent.w0), ...repl, ...words.slice(sent.w1 + 1)];
 }
+
+/** Speech models sometimes get stuck repeating a word or short phrase. A run of more than 3 repeats keeps 2. */
+export function dropLoops<T extends { w: string }>(words: T[]): T[] {
+  const key = (w: T) => w.w.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+  let out = words;
+  for (const n of [1, 2, 3]) {
+    const res: T[] = [];
+    let i = 0;
+    while (i < out.length) {
+      const unit = out.slice(i, i + n).map(key).join(" ");
+      let reps = 1;
+      while (i + (reps + 1) * n <= out.length && out.slice(i + reps * n, i + (reps + 1) * n).map(key).join(" ") === unit) reps++;
+      if (reps > 3 && unit.trim()) { res.push(...out.slice(i, i + 2 * n)); i += reps * n; }
+      else { res.push(out[i]); i++; }
+    }
+    out = res;
+  }
+  return out;
+}

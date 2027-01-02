@@ -1,6 +1,7 @@
 // Speech to text with Whisper (OpenAI's open speech model) through Transformers.js, inside this tab.
 // Only the model files are downloaded (from Hugging Face); the audio stays here.
 import { env, pipeline } from "@huggingface/transformers";
+import { dropLoops } from "../core/transcript.ts";
 
 type Msg = { type: "run"; audio: Float32Array; model: string; language: string; base: string; startAt: number; chunks: [number, number][] };
 let asr: ((audio: Float32Array, opts: Record<string, unknown>) => Promise<unknown>) | null = null;
@@ -37,6 +38,7 @@ async function load(size: string, base: string): Promise<string> {
 }
 
 type Chunk = { text: string; timestamp: [number, number | null] };
+
 self.onmessage = async (ev: MessageEvent<Msg>) => {
   const m = ev.data;
   try {
@@ -61,7 +63,7 @@ self.onmessage = async (ev: MessageEvent<Msg>) => {
           for (const tok of toks) { const d = ((e - s) * tok.length) / total; words.push({ w: tok, s: t, e: t + d, approx: true }); t += d; }
         }
       }
-      postMessage({ type: "chunk", index: ci, words, text: out.text });
+      postMessage({ type: "chunk", index: ci, words: dropLoops(words), text: out.text });
     }
     postMessage({ type: "done" });
   } catch (e) {

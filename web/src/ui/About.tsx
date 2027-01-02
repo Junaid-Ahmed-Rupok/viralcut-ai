@@ -16,6 +16,7 @@ export function About({ onBack }: { onBack: () => void }) {
         <li>Exports are slower, because the browser runs FFmpeg with one processor thread. In testing, an 11-second clip took about 30 seconds to export.</li>
         <li>Videos up to about 30 minutes work best. For longer videos, use the Windows app.</li>
         <li>Music and text overlays are only in the Windows app.</li>
+        <li>Bangla speech to text is weak in the browser: with a synthetic test voice it came out mostly wrong. Check and correct the transcript before exporting Bangla clips.</li>
       </ul>
       <h2>Licences</h2>
       <p className="small">FFmpeg (compiled to WebAssembly with x264 and libass, GPL), Transformers.js and ONNX Runtime (Apache 2.0 and MIT), Whisper models (MIT), MediaPipe Face Detector (Apache 2.0), React (MIT), Lucide icons (ISC), Inter and Noto Sans Bengali fonts (SIL Open Font License). H.264 and AAC may need patent licences if you sell the app: get legal advice first. Full list in LICENSES.md in the source code.</p>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildSentences, editSentence, type Word } from "./transcript.ts";
+import { buildSentences, dropLoops, editSentence, type Word } from "./transcript.ts";
 import { computeScore } from "./scoring.ts";
 import { dedupe, makeCut, overlapRatio, lengthBounds } from "./cuts.ts";
 import { analyzeSpeech, analyzeAction } from "./analyze.ts";
@@ -103,4 +103,11 @@ test("titles are tidy and use only the clip's words", () => {
   assert.equal(tidy("what if? #Focus"), "What if?");
   const r = ruleTitles("Why do most people quit? Because they start too big. Start small instead.");
   assert.ok(r.titles.length >= 2 && r.hooks.length <= 2 && r.hashtags.length <= 5);
+});
+
+test("speech model loops are cut down, normal speech is kept", () => {
+  const ws = (t: string) => t.split(" ").map((w, i) => W(w, i, i + 0.5));
+  assert.equal(dropLoops(ws("a b c ʃəkə ʃəkə ʃəkə ʃəkə ʃəkə ʃəkə end")).map((w) => w.w).join(" "), "a b c ʃəkə ʃəkə end");
+  assert.equal(dropLoops(ws("nəmə ko nəmə ko nəmə ko nəmə ko nəmə ko x")).map((w) => w.w).join(" "), "nəmə ko nəmə ko x");
+  assert.equal(dropLoops(ws("no no no I said no")).map((w) => w.w).join(" "), "no no no I said no");
 });

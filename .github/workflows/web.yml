@@ -80,3 +80,13 @@ jobs:
           git add -A
           git commit -q -m "Publish ViralCut web version from ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+
+      - name: Check the published site answers (needs GitHub Pages turned on for the gh-pages branch)
+        if: always() && steps.en.outcome == 'success' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://junaid-ahmed-rupok.github.io/viralcut-ai/)
+            echo "attempt $i: HTTP $code"; [ "$code" = "200" ] && exit 0; sleep 15
+          done
+          exit 1

@@ -14,7 +14,7 @@ export function Home({ onStart, onOpen, busy, error }: {
   const [over, setOver] = useState(false);
   const [rights, setRights] = useState(false);
   const [more, setMore] = useState(false);
-  const [opts, setOpts] = useState<StartOptions>({ length: "auto", model: "base", language: "auto", audience: "" });
+  const [opts, setOpts] = useState<StartOptions>({ length: "auto", model: "base", language: "english", audience: "" });
   const [recent, setRecent] = useState<Project[]>([]);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { listProjects().then(setRecent).catch(() => setRecent([])); }, []);
@@ -55,8 +55,8 @@ export function Home({ onStart, onOpen, busy, error }: {
               </select>
             </label>
             <label className="field">Language
-              <select value={opts.language} onChange={(e) => setOpts({ ...opts, language: e.target.value })}>
-                <option value="auto">Detect it (Recommended)</option><option value="english">English</option><option value="bengali">Bangla</option>
+              <select value={opts.language} onChange={(e) => setOpts({ ...opts, language: e.target.value, model: e.target.value === "bengali" ? "small" : "base" })}>
+                <option value="english">English</option><option value="bengali">Bangla (uses the Small speech model)</option>
               </select>
             </label>
           </div>
@@ -66,8 +66,8 @@ export function Home({ onStart, onOpen, busy, error }: {
               <label className="field">Speech model
                 <select value={opts.model} onChange={(e) => setOpts({ ...opts, model: e.target.value })}>
                   <option value="tiny">Tiny: fastest, rough (about 40 MB download)</option>
-                  <option value="base">Base: good balance (Recommended, about 80 MB)</option>
-                  <option value="small">Small: most accurate, slow (about 250 MB, needs more memory)</option>
+                  <option value="base">Base: good balance (Recommended for English, about 80 MB)</option>
+                  <option value="small">Small: most accurate, slower (Recommended for Bangla, about 250 MB)</option>
                 </select>
               </label>
               <label className="field" style={{ flex: 1, minWidth: 220 }}>Target audience (optional)
