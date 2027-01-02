@@ -92,6 +92,8 @@ export async function runAnalysis(file: File, p: Project, emit: (e: JobEvent) =>
   done.push("moments");
   emit({ stage: "score", fraction: 0.5, message: `Found ${res.clips.length} moments worth keeping`, done });
   for (const c of res.clips) emit({ stage: "score", fraction: 1, message: `Clip score ${c.score}`, done, highlight: [c.start, c.end] });
+  if (p.options.language === "bengali" && p.words.length && !/[\u0980-\u09FF]/.test(p.words.map((w) => w.w).join("")))
+    res.notes.push("The speech model wrote this Bangla speech in Latin letters, which usually means it couldn't hear it clearly. Check and correct the transcript before you export.");
   p.clips = res.clips; p.notes = res.notes; p.stage = "analysed";
   await saveProject(p);
   done.push("score");

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2027-01-01. Version 0.2.0.
+Last updated: 2027-01-02. Windows app 0.2.0, web version 0.3.0.
 
 ## Where things stand
 
@@ -33,6 +33,23 @@ and the five-person user test.
 punctuation for a stretch, a clip can start a few words into a sentence (drag the
 start earlier in the Editor). The small language model's titles are sometimes
 vague, so pick from the five options or type your own.
+
+## Web version (in the browser), 0.3.0
+
+`web/` is a second way to use ViralCut: a website that runs entirely inside the browser tab, published
+to GitHub Pages from the `gh-pages` branch by `.github/workflows/web.yml`. The video is read in place and
+never uploaded; only the Whisper speech model is downloaded (from Hugging Face) the first time.
+
+- **Tested** (GitHub Actions, Ubuntu, 4 threads, headless Chromium, real Whisper Base model): a 9.7-minute
+  English video (synthetic voice over a public domain portrait) went from file to 10 scored clips in 68 to
+  145 seconds, and a 40-second clip exported as a checked 1080 by 1920 H.264 and AAC MP4 in 47 to 81 seconds.
+  Memory in use rose by about 1.1 GB. Face framing, Karaoke captions burned in by libass, SRT, More clips: tested.
+- **Bangla:** with a synthetic Bangla voice, Whisper Small wrote the words in Latin letters, so the result was
+  mostly wrong. The app now warns about this and asks the person to check the transcript. Real human Bangla
+  speech is not tested.
+- **Differences from the Windows app:** Basic mode only (no local language model in a browser), one layout per
+  clip, no music or text overlays, best for videos up to about 30 minutes.
+- **Not tested:** Safari and Firefox, a phone, the user's own laptop, a real human recording.
 
 ## Feature status
 
