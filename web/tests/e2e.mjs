@@ -68,7 +68,7 @@ try {
     console.log(`[${Math.round(t() - t0)} s] ${live}`);
   }, 30000);
   // Finished, or an error shown to the person: either way stop waiting.
-  await page.waitForSelector("text=/clips? from/, [role=alert]", { timeout: 60 * 60 * 1000 });
+  await page.waitForFunction(() => /clips? from/.test(document.querySelector("h1")?.textContent || "") || !!document.querySelector("[role=alert]"), null, { timeout: 60 * 60 * 1000, polling: 1000 });
   if (await page.locator("[role=alert]").count()) throw new Error("The app showed an error: " + (await page.locator("[role=alert]").innerText()));
   clearInterval(ticker);
   report.steps.analysis_s = Math.round(t() - t0);
