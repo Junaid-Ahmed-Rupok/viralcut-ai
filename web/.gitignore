@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/ffmpeg/
+public/mediapipe/
+public/ort/
+public/fonts/
+public/models/
+e2e-out*/
