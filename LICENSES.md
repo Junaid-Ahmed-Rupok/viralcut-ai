@@ -89,3 +89,20 @@ Get legal advice before selling.
 
 See `backend/tests/MEDIA_SOURCES.md`. The only non-generated image is a public
 domain United States Navy photograph that ships with Matplotlib.
+
+## Web version (web/)
+
+| Part | Version | Licence | Commercial use |
+|---|---|---|---|
+| @ffmpeg/ffmpeg, @ffmpeg/util | 0.13.0 | MIT | Yes |
+| @ffmpeg/core (FFmpeg in WebAssembly with x264 and libass) | 0.13.0 | GPL 2 or later (because of x264) | Yes, but the GPL's terms apply to sharing it |
+| @huggingface/transformers | 4.4.0 | Apache 2.0 | Yes |
+| onnxruntime-web | 1.31.1 | MIT | Yes |
+| Whisper models (onnx-community conversions, downloaded by the visitor's browser) | | MIT | Yes |
+| @mediapipe/tasks-vision and the BlazeFace short-range model | 1.5.0 | Apache 2.0 | Yes |
+| React, React DOM | 19.3.1 | MIT | Yes |
+| lucide-react | 1.98.0 | ISC | Yes |
+| Vite, @vitejs/plugin-react, TypeScript (build tools only) | | MIT, Apache 2.0 | Yes |
+
+The web version serves the FFmpeg WebAssembly build (GPL) from the same site, so anyone who
+shares or sells the site must follow the GPL for that file, including offering its source.

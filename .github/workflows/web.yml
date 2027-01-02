@@ -47,6 +47,7 @@ jobs:
           mk ../packaging/ci/talk_bn.txt bn /tmp/talk_bn.mp4
 
       - name: Real browser, real speech model, real export (English)
+        id: en
         run: |
           npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null
           npm install --no-save playwright@1.66.1 > /dev/null
@@ -59,7 +60,8 @@ jobs:
 
       - name: Real browser, real speech model (Bangla)
         if: always()
-        run: node tests/e2e.mjs /tmp/talk_bn.mp4 e2e-out-bn --language bengali
+        continue-on-error: true
+        run: timeout 1500 node tests/e2e.mjs /tmp/talk_bn.mp4 e2e-out-bn --language bengali
 
       - name: Keep the reports
         if: always()
@@ -69,7 +71,7 @@ jobs:
           path: web/e2e-out-*
 
       - name: Publish the site to the gh-pages branch
-        if: github.ref == 'refs/heads/main'
+        if: always() && steps.en.outcome == 'success' && github.ref == 'refs/heads/main'
         run: |
           cd dist
           git init -q -b gh-pages

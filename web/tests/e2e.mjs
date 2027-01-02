@@ -63,7 +63,14 @@ try {
     });
   }
   await page.getByRole("button", { name: "Find clips" }).click();
-  await page.waitForSelector("text=/clips from/", { timeout: 60 * 60 * 1000 });
+  const ticker = setInterval(async () => {
+    const live = await page.locator("[aria-live=polite]").first().innerText().catch(() => "");
+    console.log(`[${Math.round(t() - t0)} s] ${live}`);
+  }, 30000);
+  // Finished, or an error shown to the person: either way stop waiting.
+  await page.waitForSelector("text=/clips? from/, [role=alert]", { timeout: 60 * 60 * 1000 });
+  if (await page.locator("[role=alert]").count()) throw new Error("The app showed an error: " + (await page.locator("[role=alert]").innerText()));
+  clearInterval(ticker);
   report.steps.analysis_s = Math.round(t() - t0);
   report.clipsTitle = await page.locator("h1").innerText();
   await page.screenshot({ path: join(outDir, "clips.png"), fullPage: true });

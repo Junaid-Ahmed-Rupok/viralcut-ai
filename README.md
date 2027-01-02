@@ -14,6 +14,12 @@ Free, about 650 MB. For 64-bit Windows with 8 GB of RAM (Random Access Memory) o
 
 That's it: drop a video in and get clips.
 
+### [▶ Or use it in your browser](https://junaid-ahmed-rupok.github.io/viralcut-ai/)
+
+Nothing to install. Works best in Chrome or Edge on a computer, for videos up to about 30 minutes.
+Your video stays on your computer: the page does all the work inside the browser tab.
+The web version picks moments with rules (Basic mode), because the local AI model can't run in a browser.
+
 ---
 
 ViralCut finds the best moments, explains why it chose each one, frames the
